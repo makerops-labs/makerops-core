@@ -14,8 +14,8 @@
 
 services:
   llamacpp:
-    # Pinned by digest (llama.cpp build 12774). See README.md for how to bump.
-    image: ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:207146b5b2f008987416fe51ea6e16a1cefb3d5385742ed03223f0f25fec09a2
+    # Pinned by digest (llama.cpp build b13024, tag server-cuda-b13024). See README.md for how to bump.
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:7f8c400f41fee1d7599f54a3a1a81d5b52043de14b4809ae6c10dac1e75ffd41
     container_name: llamacpp
     env_file: .env
     command: >

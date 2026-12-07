@@ -198,13 +198,13 @@ nvidia-smi
 
 ### Upgrade (bump the pinned image deliberately)
 
-The image is pinned by digest (llama.cpp build 12774) so behaviour does not change underneath you.
+The image is pinned by digest (llama.cpp build b13024) so behaviour does not change underneath you.
 
 1. Pull the new tag and read its digest:
 
    ```bash
-   docker pull ghcr.io/ggml-org/llama.cpp:server-cuda
-   docker inspect --format '{{index .RepoDigests 0}}' ghcr.io/ggml-org/llama.cpp:server-cuda
+   docker pull ghcr.io/ggml-org/llama.cpp:server-cuda-b<build>   # e.g. server-cuda-b13024
+   docker inspect --format '{{index .RepoDigests 0}}' ghcr.io/ggml-org/llama.cpp:server-cuda-b<build>
    ```
 
 2. Replace the `image:` line in `docker-compose.yml` with the new `...:server-cuda@sha256:<digest>`.
