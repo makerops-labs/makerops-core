@@ -11,7 +11,8 @@
 
 services:
   ollama:
-    image: ollama/ollama:latest
+    # Pinned to a release tag; bump deliberately (see README → Upgrade).
+    image: ollama/ollama:0.40.21
     container_name: ollama
     env_file: .env
     volumes:
