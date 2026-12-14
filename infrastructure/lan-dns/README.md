@@ -309,7 +309,6 @@ With `HOST_NAME=central` and `LAN_TLD=home`:
 | `http://invoiceninja.central.home` | Invoice Ninja — Accounting |
 | `http://inventree.central.home` | InvenTree — Inventory Management |
 | `http://ollama.central.home` | Ollama — LLM Inference API |
-| `http://comfyui.central.home` | ComfyUI — Image Generation |
 | `http://wg.central.home` | WireGuard (wg-easy) — VPN Management |
 
 The subdomain must match the service name as configured in name-proxy. The domain (`central`) and TLD (`home`) are what you set in `.env`.

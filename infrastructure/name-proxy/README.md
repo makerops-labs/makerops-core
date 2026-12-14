@@ -48,7 +48,6 @@ On **Windows** (native browser, not WSL2), subdomains of `.localhost` are not re
 127.0.0.1  inventree.localhost
 127.0.0.1  ollama.localhost
 127.0.0.1  llamacpp.localhost
-127.0.0.1  comfyui.localhost
 127.0.0.1  wg.localhost
 ```
 
@@ -81,7 +80,6 @@ All services are available on port 80 — the default HTTP port — so no port n
 | http://inventree.localhost | InvenTree — Inventory Management | http://localhost:8096 |
 | http://ollama.localhost | Ollama — LLM Inference API | http://localhost:11434 |
 | http://llamacpp.localhost | llama.cpp — Router-Mode LLM API | http://localhost:8110 |
-| http://comfyui.localhost | ComfyUI — Image Generation | http://localhost:8188 |
 | http://wg.localhost | WireGuard (wg-easy) — VPN Management | http://localhost:8820 |
 
 Port values above are defaults. If you have changed a service's host port in its own `.env`, update the corresponding variable in name-proxy's `.env` to match.
@@ -134,7 +132,6 @@ Stops the container. name-proxy holds no persistent data, so nothing is lost.
 | `INVENTREE_PORT` | `8096` | `INVENTREE_WEB_PORT` in `operations/inventree/.env` |
 | `OLLAMA_PORT` | `11434` | *(hard-coded default)* in `ai/ollama/.env` |
 | `LLAMACPP_PORT` | `8110` | `LLAMACPP_PORT` in `ai/llamacpp/.env` |
-| `COMFYUI_PORT` | `8188` | `COMFYUI_PORT_HOST` in `ai/comfyui/.env` |
 | `WG_PORT` | `8820` | `WG_UI_PORT` in `remote_access/wg-easy/.env` |
 
 Defaults match each service's default host port. A value here only needs changing if the corresponding service's host port was overridden.
@@ -167,13 +164,12 @@ Browser
               ├─► inventree.localhost    →  host.docker.internal:8096  (InvenTree)
               ├─► ollama.localhost       →  host.docker.internal:11434 (Ollama)
               ├─► llamacpp.localhost     →  host.docker.internal:8110  (llama.cpp)
-              ├─► comfyui.localhost      →  host.docker.internal:8188  (ComfyUI)
               └─► wg.localhost           →  host.docker.internal:8820  (wg-easy)
 ```
 
 `host.docker.internal` resolves to the Docker host's loopback interface, reaching any service bound to a host port. On Linux, the compose file maps `host-gateway` to provide this address inside the container; on macOS and Windows it is provided automatically by Docker Desktop.
 
-nginx is configured with WebSocket upgrade headers (`Upgrade`, `Connection`) at the http context level, so WebSocket connections are proxied transparently for all services that use them (n8n, trigger.dev, ComfyUI).
+nginx is configured with WebSocket upgrade headers (`Upgrade`, `Connection`) at the http context level, so WebSocket connections are proxied transparently for all services that use them (n8n, trigger.dev).
 
 Port variables are substituted into the nginx config at container startup using `envsubst`. The `NGINX_ENVSUBST_TEMPLATE_VARS` environment variable scopes substitution to only the named port variables, leaving nginx runtime variables (`$host`, `$remote_addr`, etc.) untouched.
 
