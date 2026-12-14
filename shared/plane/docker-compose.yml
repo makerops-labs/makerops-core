@@ -171,7 +171,7 @@ services:
 
   # ── MinIO bucket init (one-shot) ─────────────────────────────────────────────
   create-bucket:
-    image: pgsty/mc:latest
+    image: pgsty/mc:RELEASE.2026-11-12T00-00-00Z
     pull_policy: if_not_present
     container_name: plane_create_bucket
     entrypoint:

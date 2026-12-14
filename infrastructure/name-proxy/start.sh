@@ -13,7 +13,7 @@ fi
 
 source .env
 
-echo "Pulling latest image..."
+echo "Pulling pinned image..."
 docker compose -p "$PROJECT" pull --quiet
 
 echo "Starting name-proxy..."

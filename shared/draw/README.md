@@ -34,7 +34,7 @@ draw.io is stateless. Diagrams are saved to the browser's local storage, downloa
 
 On **first run**: copies `.env.example` → `.env` and starts the container. No secrets are generated — draw.io requires no credentials.
 
-Subsequent runs pull the latest image and start the container.
+Subsequent runs pull the pinned image and start the container.
 
 ```bash
 ./start.sh
@@ -72,7 +72,7 @@ Interactive teardown: lists what will be removed, prompts for confirmation, then
 
 | Variable | Default | Notes |
 |---|---|---|
-| `DRAWIO_VERSION` | `latest` | Pin to a tag for reproducibility |
+| `DRAWIO_VERSION` | `32.6.10` | Image tag; bump deliberately |
 | `DRAWIO_BASE_URL` | `http://localhost:8085` | Must match the browser-facing URL |
 | `DRAWIO_SERVER_URL` | `http://localhost:8085/` | Same as `DRAWIO_BASE_URL` with trailing slash |
 | `DRAWIO_PORT_HOST` | `8085` | Host port; update both URL vars if changed |

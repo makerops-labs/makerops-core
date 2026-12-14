@@ -9,7 +9,7 @@
 
 services:
   name-proxy:
-    image: nginx:alpine
+    image: nginx:1.31.8-alpine
     container_name: name-proxy
     restart: unless-stopped
     ports:

@@ -57,7 +57,7 @@ services:
 
   # ── Application (PHP-FPM + queue workers + scheduler) ─────────────────────────
   in-app:
-    image: invoiceninja/invoiceninja-debian:${IN_TAG:-latest}
+    image: invoiceninja/invoiceninja-debian:${IN_TAG:-5.13.53}
     pull_policy: if_not_present
     container_name: in_app
     restart: unless-stopped

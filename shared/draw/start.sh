@@ -5,7 +5,7 @@
 #   - Copies .env.example → .env if .env does not exist
 #   - Pulls image and starts the container
 # Subsequent runs:
-#   - Pulls latest image and starts
+#   - Pulls the pinned image and starts
 set -e
 
 PROJECT=draw
