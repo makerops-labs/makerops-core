@@ -200,11 +200,17 @@ nvidia-smi
 
 The image is pinned by digest (llama.cpp build b13024) so behaviour does not change underneath you.
 
+llama.cpp now publishes **stable releases** (`v1.1.1` and later, each built from a
+named nightly; v1.1.1 is b12977) next to the nightly `b<build>` tags. As of
+2026-12-13 the registry has no `server-cuda-b<build>` images after b13024, only
+`server-cuda-v<X.Y.Z>` (plus `-cuda12-`/`-cuda13-` variants). Upgrade along the stable
+channel: the next bump is the first stable release newer than b13024.
+
 1. Pull the new tag and read its digest:
 
    ```bash
-   docker pull ghcr.io/ggml-org/llama.cpp:server-cuda-b<build>   # e.g. server-cuda-b13024
-   docker inspect --format '{{index .RepoDigests 0}}' ghcr.io/ggml-org/llama.cpp:server-cuda-b<build>
+   docker pull ghcr.io/ggml-org/llama.cpp:server-cuda-v<X.Y.Z>   # e.g. server-cuda-v1.1.1
+   docker inspect --format '{{index .RepoDigests 0}}' ghcr.io/ggml-org/llama.cpp:server-cuda-v<X.Y.Z>
    ```
 
 2. Replace the `image:` line in `docker-compose.yml` with the new `...:server-cuda@sha256:<digest>`.

@@ -101,7 +101,7 @@ Interactive full teardown: shows what will be removed, prompts for confirmation,
 ```text
 LLM clients / n8n / applications
   └─► localhost:11434  (TCP) → Ollama REST API
-          └─► ollama  (ollama/ollama:0.40.21)
+          └─► ollama  (ollama/ollama:0.40.22)
                 ├─► NVIDIA GPU  (via NVIDIA Container Toolkit)
                 └─► ollama_data volume  (/root/.ollama — model weights)
 ```
@@ -158,7 +158,7 @@ docker run --rm -v ollama_ollama_data:/data -v $(pwd):/backup alpine \
 
 ### Upgrade
 
-The image is pinned to a release tag (currently `0.40.21`) so it does not change underneath you.
+The image is pinned to a release tag (currently `0.40.22`) so it does not change underneath you.
 
 1. Pick a final release (skip `-rc` tags) from https://github.com/ollama/ollama/releases
 2. `./stop.sh`
