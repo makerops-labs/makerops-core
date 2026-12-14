@@ -16,11 +16,11 @@
 
 # ── Shared anchors ──────────────────────────────────────────────────────────────
 x-n8n-image: &n8n_image
-  image: docker.n8n.io/n8nio/n8n:${N8N_VERSION:-stable}
+  image: docker.n8n.io/n8nio/n8n:${N8N_VERSION:-3.5.8}
   pull_policy: if_not_present
 
 x-runner-image: &runner_image
-  image: n8nio/runners:${N8N_VERSION:-stable}
+  image: n8nio/runners:${N8N_VERSION:-3.5.8}
   pull_policy: if_not_present
 
 x-shared: &shared
@@ -39,7 +39,8 @@ x-shared: &shared
     QUEUE_BULL_REDIS_HOST: redis
     QUEUE_BULL_REDIS_PORT: "6379"
     QUEUE_HEALTH_CHECK_ACTIVE: "true"
-    OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS: "true"
+    # n8n 3.x always runs manual executions on workers in queue mode
+    # (OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS was removed in 3.0).
     # ── External task runners ──────────────────────────────────────────────────
     N8N_RUNNERS_MODE: external
     N8N_RUNNERS_AUTH_TOKEN: ${RUNNERS_AUTH_TOKEN}

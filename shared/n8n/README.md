@@ -85,7 +85,7 @@ Interactive full teardown — lists what will be removed, prompts for confirmati
 
 | Variable | Value | Notes |
 |---|---|---|
-| `N8N_VERSION` | `stable` | Image tag; pin to a version (e.g. `1.85.0`) for reproducibility |
+| `N8N_VERSION` | `3.5.8` | Image tag for n8n and its task runners (they must match); bump deliberately |
 | `N8N_PORT_HOST` | `5678` | Host port |
 | `N8N_ENCRYPTION_KEY` | *(generated)* | Encrypts all stored credentials — **never change** after first start or all saved credentials become unreadable |
 | `RUNNERS_AUTH_TOKEN` | *(generated)* | Shared secret between n8n and its external task runner sidecars |
@@ -121,10 +121,10 @@ Browser / Webhooks
 |---|---|---|
 | `n8n_postgres` | `postgres:17` | Persistent data store (workflows, credentials, executions) |
 | `n8n_redis` | `redis:6-alpine` | BullMQ job queue |
-| `n8n` | `docker.n8n.io/n8nio/n8n:stable` | Main instance (UI + API + webhooks + scheduler) |
-| `n8n_runner` | `n8nio/runners:stable` | JS task runner sidecar for main instance |
-| `n8n_worker` | `docker.n8n.io/n8nio/n8n:stable` | Execution worker |
-| `n8n_worker_runner` | `n8nio/runners:stable` | JS task runner sidecar for worker |
+| `n8n` | `docker.n8n.io/n8nio/n8n:${N8N_VERSION}` | Main instance (UI + API + webhooks + scheduler) |
+| `n8n_runner` | `n8nio/runners:${N8N_VERSION}` | JS task runner sidecar for main instance |
+| `n8n_worker` | `docker.n8n.io/n8nio/n8n:${N8N_VERSION}` | Execution worker |
+| `n8n_worker_runner` | `n8nio/runners:${N8N_VERSION}` | JS task runner sidecar for worker |
 
 **Volumes:**
 
@@ -193,9 +193,14 @@ docker exec n8n n8n import:workflow --input=/tmp/my_workflow.json
 
 ### Upgrade n8n
 
-1. Update `N8N_VERSION` in `.env` to the target version (e.g. `1.85.0`)
-2. `./stop.sh && ./start.sh`
-3. n8n runs database migrations automatically on startup
+1. Read n8n's release notes for every version between the current and the
+   target one (major versions: the `changelog/v<N>0-breaking-changes` page).
+2. Back up first — migrations only run forward; rolling back means restoring:
+   `docker exec n8n_postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > n8n.dump`,
+   plus `data/n8n/` and the `.env` (it holds `N8N_ENCRYPTION_KEY`).
+3. Update `N8N_VERSION` in `.env` (n8n and `n8nio/runners` use the same tag)
+4. `./stop.sh && ./start.sh`
+5. n8n runs database migrations automatically on startup
 
 > **Note:** Keep the `N8N_ENCRYPTION_KEY` intact across upgrades — it's needed to decrypt stored credentials.
 
