@@ -9,10 +9,9 @@
 #
 # config/config.yml (and its credentials-*.json) is gitignored and NOT
 # supplied here — see README.md for the one-time `cloudflared tunnel
-# login/create/route dns` setup, and makerops-ai/proxy/README.md for the
-# private ingress-rule template that gets copied into config/config.yml
-# (same "public repo carries generic plumbing, private repo supplies the
-# actual route" convention as name-proxy's local-ai.conf.template).
+# login/create/route dns` setup and the ingress rules config/config.yml
+# needs. The repo carries the generic plumbing; the actual routes stay in
+# machine-local config.
 
 services:
   cloudflared:

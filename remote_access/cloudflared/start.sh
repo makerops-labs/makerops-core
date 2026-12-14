@@ -19,9 +19,8 @@ fi
 if [[ ! -f config/config.yml ]]; then
     echo "ERROR: config/config.yml is missing."
     echo "Complete the one-time tunnel setup in README.md first (cloudflared"
-    echo "tunnel login/create/route dns), then copy the ingress-rule template"
-    echo "from makerops-ai/proxy/cloudflared-config.yml.template into"
-    echo "config/config.yml and fill in your tunnel ID + credentials path."
+    echo "tunnel login/create/route dns), then write config/config.yml with"
+    echo "your tunnel ID, credentials path and ingress rules (README step 3)."
     exit 1
 fi
 
