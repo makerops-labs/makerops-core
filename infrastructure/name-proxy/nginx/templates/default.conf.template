@@ -95,13 +95,6 @@ server {
     location / { proxy_pass http://host.docker.internal:${LLAMACPP_PORT}; }
 }
 
-# ── ComfyUI — Image Generation ───────────────────────────────────────────────
-server {
-    listen      80;
-    server_name comfyui.localhost ~^comfyui\..+;
-    location / { proxy_pass http://host.docker.internal:${COMFYUI_PORT}; }
-}
-
 # ── WireGuard (wg-easy) — VPN Management ─────────────────────────────────────
 server {
     listen      80;
