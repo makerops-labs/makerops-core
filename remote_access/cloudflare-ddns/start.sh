@@ -35,7 +35,7 @@ if [[ -z "$DOMAINS_VAL" && -z "$IP4_VAL" && -z "$IP6_VAL" ]]; then
 fi
 
 # ── Pull and start ─────────────────────────────────────────────────────────────
-echo "Pulling latest image..."
+echo "Pulling pinned image..."
 docker compose -p "$PROJECT" pull --quiet
 
 echo "Starting services..."

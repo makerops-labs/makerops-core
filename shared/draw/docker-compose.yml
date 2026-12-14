@@ -9,7 +9,7 @@
 services:
 
   draw:
-    image: jgraph/drawio:${DRAWIO_VERSION:-latest}
+    image: jgraph/drawio:${DRAWIO_VERSION:-32.6.10}
     container_name: draw
     restart: unless-stopped
     environment:

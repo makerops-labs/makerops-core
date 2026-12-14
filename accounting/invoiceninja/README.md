@@ -99,7 +99,7 @@ sed -i 's/^IN_PASSWORD=.*/IN_PASSWORD=GENERATE_ME/' .env
 
 | Variable | Value | Notes |
 |---|---|---|
-| `IN_TAG` | `latest` | Docker image tag; pin to a version (e.g. `5.13.18`) for reproducibility |
+| `IN_TAG` | `5.13.53` | Docker image tag; bump deliberately |
 | `LISTEN_PORT` | `8092` | Host port |
 | `APP_URL` | `http://localhost:8092` | Must match the browser URL; changing after first run requires a DB update |
 | `APP_KEY` | *(generated)* | Laravel encryption key — **never change** after first run; invalidates all encrypted tokens |
@@ -130,7 +130,7 @@ Browser
 |---|---|---|
 | `in_db` | `mysql:8.0` | Database |
 | `in_redis` | `redis:7-alpine` | Sessions, cache, and job queue |
-| `in_app` | `invoiceninja/invoiceninja-debian:latest` | PHP-FPM app + queue worker |
+| `in_app` | `invoiceninja/invoiceninja-debian:${IN_TAG}` | PHP-FPM app + queue worker |
 | `in_nginx` | `nginx:1.27-alpine` | Web server and reverse proxy |
 
 **Volumes:**

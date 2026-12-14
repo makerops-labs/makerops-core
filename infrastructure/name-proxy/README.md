@@ -90,7 +90,7 @@ Port values above are defaults. If you have changed a service's host port in its
 
 ### `./start.sh`
 
-Creates `.env` from `.env.example` on first run if absent, pulls the latest `nginx:alpine` image, and starts the container. Prints the full subdomain → port mapping on completion.
+Creates `.env` from `.env.example` on first run if absent, pulls the pinned `nginx:1.31.8-alpine` image, and starts the container. Prints the full subdomain → port mapping on completion.
 
 ```bash
 ./start.sh
@@ -153,7 +153,7 @@ The page is fully self-contained (no external CDNs) and works on air-gapped LANs
 ```
 Browser
   └─► *.localhost:80
-        └─► name-proxy  (nginx:alpine — port 80)
+        └─► name-proxy  (nginx:1.31.8-alpine — port 80)
               │
               ├─► n8n.localhost          →  host.docker.internal:5678  (n8n)
               ├─► outline.localhost      →  host.docker.internal:3000  (Outline)
@@ -177,7 +177,7 @@ Port variables are substituted into the nginx config at container startup using 
 
 | Container | Image | Role |
 |---|---|---|
-| `name-proxy` | `nginx:alpine` | Subdomain-to-port reverse proxy |
+| `name-proxy` | `nginx:1.31.8-alpine` | Subdomain-to-port reverse proxy |
 
 ---
 

@@ -18,7 +18,7 @@ services:
   # Uses UID 1000 (the standard node user in Node.js Docker images).
   shared-init:
     container_name: trigger_shared_init
-    image: busybox
+    image: busybox:1.38.0
     command: sh -c "chown -R 1000:1000 /home/node/shared"
     user: root
     volumes:
@@ -132,7 +132,7 @@ services:
 
   clickhouse:
     container_name: trigger_clickhouse
-    image: clickhouse/clickhouse-server:${CLICKHOUSE_IMAGE_TAG:-latest}
+    image: clickhouse/clickhouse-server:${CLICKHOUSE_IMAGE_TAG:-26.10.4.207}
     restart: unless-stopped
     logging: *logging
     volumes:
@@ -174,7 +174,7 @@ services:
 
   docker-proxy:
     container_name: trigger_docker_proxy
-    image: tecnativa/docker-socket-proxy:${DOCKER_PROXY_IMAGE_TAG:-latest}
+    image: tecnativa/docker-socket-proxy:${DOCKER_PROXY_IMAGE_TAG:-v0.5.0}
     restart: unless-stopped
     logging: *logging
     volumes:

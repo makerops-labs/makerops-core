@@ -48,7 +48,7 @@ services:
 
   # ── App ───────────────────────────────────────────────────────────────────────
   outline:
-    image: docker.getoutline.com/outlinewiki/outline:${OUTLINE_VERSION:-latest}
+    image: docker.getoutline.com/outlinewiki/outline:${OUTLINE_VERSION:-1.12.0}
     container_name: outline
     restart: unless-stopped
     depends_on:

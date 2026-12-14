@@ -110,7 +110,7 @@ docker restart cloudflare-ddns
 
 ```bash
 ./stop.sh
-docker pull timothyjmiller/cloudflare-ddns:latest
+docker pull timothyjmiller/cloudflare-ddns:2.3.1
 ./start.sh
 ```
 
@@ -120,7 +120,7 @@ docker pull timothyjmiller/cloudflare-ddns:latest
 
 ```text
 Host network (public IP detection)
-  └─► cloudflare-ddns  (timothyjmiller/cloudflare-ddns:latest)
+  └─► cloudflare-ddns  (timothyjmiller/cloudflare-ddns:2.3.1)
         ├─► Detects public IPv4 via ipify (or configured provider)
         ├─► Detects public IPv6 via cloudflare.trace (or configured provider)
         └─► Updates A / AAAA records via Cloudflare DNS API
