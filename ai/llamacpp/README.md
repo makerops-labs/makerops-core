@@ -12,7 +12,7 @@ llama.cpp's `llama-server` running in **router mode**: one OpenAI-compatible end
 
 [Ollama](../ollama/README.md) stays the default engine. llamacpp complements it: a model is served here only when its **measured** performance is better on llama.cpp. The engine is chosen per model, on evidence, not as a blanket replacement.
 
-Measured 2026-11-27 for Qwen3.6-35B-A3B (Q4_K_M, 64k context) against the same model under Ollama:
+Earlier measurement (2026-11-27, Qwen3.6-35B-A3B Q4_K_M at 64k context, since superseded as the default by Qwen4-35B-A3B) that motivated serving this model class on llama.cpp, against the same model under Ollama:
 
 | Metric | llama.cpp | Ollama |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ Measured 2026-11-27 for Qwen3.6-35B-A3B (Q4_K_M, 64k context) against the same m
 
 **llama.cpp** is open-source software developed by [Georgi Gerganov](https://github.com/ggerganov) and the [ggml-org contributors](https://github.com/ggml-org/llama.cpp/graphs/contributors), made freely available under the [MIT License](https://github.com/ggml-org/llama.cpp/blob/master/LICENSE).
 
-The default model, **Qwen3.6-35B-A3B**, is published by the Qwen team (Alibaba Cloud); the GGUF quantization is by [bartowski](https://huggingface.co/bartowski). The model weights are released under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) (see the [model card](https://huggingface.co/bartowski/Qwen_Qwen3.6-35B-A3B-GGUF)).
+The default model, **Qwen4-35B-A3B**, is published by the Qwen team (Alibaba Cloud); the GGUF quantization and MTP sidecar are by [ggml-org](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF). The model weights are released under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) (see the [model card](https://huggingface.co/Qwen/Qwen4-35B-A3B)).
 
 ---
 
@@ -52,18 +52,6 @@ Host port 8110 maps to container port 8080 (change with `LLAMACPP_PORT`).
 ### 1. Download the model
 
 GGUF files live **outside the repo**. Ollama's own GGUF blobs do **not** load in upstream llama.cpp (Ollama modifies the format), so models must be downloaded separately.
-
-| | |
-| --- | --- |
-| Source | `bartowski/Qwen_Qwen3.6-35B-A3B-GGUF` on Hugging Face |
-| File | `Qwen_Qwen3.6-35B-A3B-Q4_K_M.gguf` |
-| sha256 | `b46fedd33e0bfb0cae308aa3c158d0a4b2c4a1d2185a1ed6f093cdaf39064772` |
-
-```bash
-mkdir -p ~/models/gguf && cd ~/models/gguf
-curl -L -O https://huggingface.co/bartowski/Qwen_Qwen3.6-35B-A3B-GGUF/resolve/main/Qwen_Qwen3.6-35B-A3B-Q4_K_M.gguf
-echo "b46fedd33e0bfb0cae308aa3c158d0a4b2c4a1d2185a1ed6f093cdaf39064772  Qwen_Qwen3.6-35B-A3B-Q4_K_M.gguf" | sha256sum -c -
-```
 
 The `qwen4-35b-64k` preset needs the three ggml-org Q4_K_M split files plus the MTP sidecar it uses for speculative decoding:
 
@@ -153,7 +141,7 @@ Router flags (see `docker-compose.yml`): `--models-max 2` (at most two models lo
 curl http://localhost:8110/v1/chat/completions \
   -H 'Content-Type: application/json' \
   -d '{
-    "model": "qwen3.6-35b-64k",
+    "model": "qwen4-35b-64k",
     "messages": [{"role": "user", "content": "Say hello."}],
     "tool_choice": "auto"
   }'
@@ -161,7 +149,7 @@ curl http://localhost:8110/v1/chat/completions \
 curl http://localhost:8110/models
 
 curl -X POST http://localhost:8110/models/unload \
-  -H 'Content-Type: application/json' -d '{"model": "qwen3.6-35b-64k"}'
+  -H 'Content-Type: application/json' -d '{"model": "qwen4-35b-64k"}'
 ```
 
 ---
@@ -180,7 +168,7 @@ curl -X POST http://localhost:8110/models/unload \
 
 3. Restart: `docker compose -p llamacpp restart llamacpp` (the file is bind-mounted read-only; the router reads it at start).
 
-Model ids must **not** contain `:`. The router parses text after a colon as a quant tag and renames the model. Clients that use Ollama-style names (`qwen3.6:35b-64k`) must map them to the preset id (`qwen3.6-35b-64k`).
+Model ids must **not** contain `:`. The router parses text after a colon as a quant tag and renames the model. Clients that use Ollama-style names (`qwen4:35b-64k`) must map them to the preset id (`qwen4-35b-64k`).
 
 ---
 
@@ -188,7 +176,7 @@ Model ids must **not** contain `:`. The router parses text after a colon as a qu
 
 - **Send `tool_choice: "auto"`.** llama.cpp enforces `"required"` with a grammar that prevents a text answer from ending, which causes runaway generations. Ollama ignores the field, so clients written against Ollama may send `"required"` unnoticed.
 - **VRAM is shared with Ollama.** Both engines compete for the same GPU. Idle sleep (300 s) frees llamacpp's VRAM; the next request wakes the model (≈ 20–35 s). Unload explicitly with `POST /models/unload` if you need the GPU sooner.
-- **`n-cpu-moe = 16`** keeps the experts of the first 16 layers in host RAM. 12 spills VRAM into shared memory; 16 was fastest on a 16 GB GPU. Retune for other GPUs.
+- **`n-cpu-moe = 20`** (`qwen4-35b-64k`) keeps the experts of the first 20 layers in host RAM. 16 spills VRAM (16.7 GB needed vs 15.1 GB free), and 24/28 are slower, on a 16 GB GPU. Retune for other GPUs.
 - **Speculative decoding (`qwen4-35b-64k`)** uses the model's MTP sidecar (`spec-type = draft-mtp`). Measured 2026-12-15 on build b13024: decode rose from ~53 tok/s to 73–86 tok/s on code and structured output and to 62–68 tok/s at a 23k-token context, with prose about unchanged. `spec-draft-cpu-moe` keeps the draft's experts in host RAM, so it costs ~1.1 GB VRAM (peak 15.8 of 16.4 GB). If the GPU has less headroom, remove the four `spec-*`/`model-draft` lines. `ngram-mod` (no draft model) gained only 0–8% on the same tasks.
 - **`cache-ram = 0`** disables llama-server's 8 GB host prompt cache, which caused OOM kills of the 35b under Ollama's memory pressure.
 - **`n-predict = 8192`** caps generation so a looping response fails fast. Raise it per model if you need longer outputs.
