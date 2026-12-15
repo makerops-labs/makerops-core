@@ -65,6 +65,22 @@ curl -L -O https://huggingface.co/bartowski/Qwen_Qwen3.6-35B-A3B-GGUF/resolve/ma
 echo "b46fedd33e0bfb0cae308aa3c158d0a4b2c4a1d2185a1ed6f093cdaf39064772  Qwen_Qwen3.6-35B-A3B-Q4_K_M.gguf" | sha256sum -c -
 ```
 
+The `qwen4-35b-64k` preset needs the three ggml-org Q4_K_M split files plus the MTP sidecar it uses for speculative decoding:
+
+| | |
+| --- | --- |
+| Source | `ggml-org/Qwen4-35B-A3B-GGUF` on Hugging Face |
+| Files | `Qwen4-35B-A3B-Q4_K_M-0000{1,2,3}-of-00003.gguf`, `mtp-Qwen4-35B-A3B-Q4_0.gguf` |
+| MTP sha256 | `a0ffbc982c16e9a51d47a1cd71259ee1aef68bcf37f1435b1d6df23949e2ae57` |
+
+```bash
+mkdir -p ~/models/gguf/qwen4-35b && cd ~/models/gguf/qwen4-35b
+base=https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/main
+for i in 1 2 3; do curl -L -O "$base/Qwen4-35B-A3B-Q4_K_M-0000$i-of-00003.gguf"; done
+curl -L -O "$base/mtp-Qwen4-35B-A3B-Q4_0.gguf"
+echo "a0ffbc982c16e9a51d47a1cd71259ee1aef68bcf37f1435b1d6df23949e2ae57  mtp-Qwen4-35B-A3B-Q4_0.gguf" | sha256sum -c -
+```
+
 ### 2. Configure
 
 ```bash
@@ -173,6 +189,7 @@ Model ids must **not** contain `:`. The router parses text after a colon as a qu
 - **Send `tool_choice: "auto"`.** llama.cpp enforces `"required"` with a grammar that prevents a text answer from ending, which causes runaway generations. Ollama ignores the field, so clients written against Ollama may send `"required"` unnoticed.
 - **VRAM is shared with Ollama.** Both engines compete for the same GPU. Idle sleep (300 s) frees llamacpp's VRAM; the next request wakes the model (≈ 20–35 s). Unload explicitly with `POST /models/unload` if you need the GPU sooner.
 - **`n-cpu-moe = 16`** keeps the experts of the first 16 layers in host RAM. 12 spills VRAM into shared memory; 16 was fastest on a 16 GB GPU. Retune for other GPUs.
+- **Speculative decoding (`qwen4-35b-64k`)** uses the model's MTP sidecar (`spec-type = draft-mtp`). Measured 2026-12-15 on build b13024: decode rose from ~53 tok/s to 73–86 tok/s on code and structured output and to 62–68 tok/s at a 23k-token context, with prose about unchanged. `spec-draft-cpu-moe` keeps the draft's experts in host RAM, so it costs ~1.1 GB VRAM (peak 15.8 of 16.4 GB). If the GPU has less headroom, remove the four `spec-*`/`model-draft` lines. `ngram-mod` (no draft model) gained only 0–8% on the same tasks.
 - **`cache-ram = 0`** disables llama-server's 8 GB host prompt cache, which caused OOM kills of the 35b under Ollama's memory pressure.
 - **`n-predict = 8192`** caps generation so a looping response fails fast. Raise it per model if you need longer outputs.
 - **WSL2:** the container pulls nothing at runtime, so no explicit `dns:` is set. Image pulls use the Docker daemon. If a pull fails with DNS errors, see the WSL2 notes in [ai/README.md](../README.md).
